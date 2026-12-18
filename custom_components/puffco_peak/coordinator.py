@@ -168,10 +168,17 @@ class PuffcoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 disconnected_callback=self._on_disconnect,
             )
 
-            bond_confirmed = await self._bond(client)
+            # Anything that fails between connecting and unlocking must drop
+            # the connection, or BlueZ keeps it (and its D-Bus connection)
+            # open after the next attempt replaces it.
+            try:
+                bond_confirmed = await self._bond(client)
+                lorax = LoraxClient(client)
+                await lorax.start()
+            except BaseException:
+                await self._disconnect_client(client)
+                raise
 
-            lorax = LoraxClient(client)
-            await lorax.start()
             try:
                 await self._unlock(lorax, bond_confirmed)
             except Exception as err:
