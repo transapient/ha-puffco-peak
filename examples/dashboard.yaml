@@ -1,150 +1,312 @@
 # Example Home Assistant dashboard for the Puffco Peak integration.
 #
-# Entity IDs here assume a device named "Puffco Peak" (prefix: puffco_peak).
+# Three views. Peak has the heater gauge, status, and controls. History has the
+# insights sensors and usage charts. Configuration has LED brightness and the
+# four heat profiles.
+#
+# Entity IDs here assume a device named "Puffco Peak" (prefix puffco_peak).
 # If your device has a different name, replace "puffco_peak" throughout with
 # your device's slug (for example "bedroom_puffco_peak").
 #
-# To use it: Settings > Dashboards > Add dashboard > New dashboard from scratch,
-# open it, then the three-dot menu > Edit dashboard > three-dot menu > Raw
-# configuration editor, and paste this in. Built-in cards only, no HACS frontend
-# dependencies.
+# The heater gauge is in °F, with bands at the factory profile temperatures
+# (490, 510, 530, and 545 °F). If Home Assistant shows temperatures in °C, set
+# the gauge's max to 343 and its bands to 254, 266, 277, and 285.
+#
+# To use it, go to Settings > Dashboards > Add dashboard > New dashboard from
+# scratch, open it, then the three-dot menu > Edit dashboard > three-dot menu >
+# Raw configuration editor, and paste this in. Built-in cards only, no HACS
+# frontend dependencies.
 title: Puffco Peak
 views:
   - title: Peak
     path: peak
-    icon: mdi:cloud-outline
+    icon: mdi:fire
     type: sections
-    max_columns: 2
     sections:
       - type: grid
         cards:
           - type: heading
-            heading: Heat
-            heading_style: title
-            icon: mdi:fire
-          - type: thermostat
-            entity: climate.puffco_peak
+            heading: Status
+          - type: gauge
+            entity: sensor.puffco_peak_heater_temperature
+            name: Heater
+            min: 0
+            max: 650
+            needle: true
+            segments:
+              - from: 0
+                color: "#5f6368"
+              - from: 490
+                color: "#2196f3"
+              - from: 510
+                color: "#4caf50"
+              - from: 530
+                color: "#f44336"
+              - from: 545
+                color: "#e8eaed"
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.puffco_peak_battery
+            name: Battery
+            grid_options:
+              columns: full
+            features_position: inline
             features:
-              - type: climate-preset-modes
-                style: dropdown
+              - type: bar-gauge
+                min: 0
+                max: 100
+          - type: tile
+            entity: sensor.puffco_peak_operating_state
+            name: State
+          - type: tile
+            entity: sensor.puffco_peak_dabs_remaining
+            name: Dabs left
+          - type: tile
+            entity: sensor.puffco_peak_chamber
+            name: Chamber
+          - type: tile
+            entity: sensor.puffco_peak_charge_source
+            name: Charge source
+      - type: grid
+        cards:
+          - type: heading
+            heading: Controls
+          - type: tile
+            entity: select.puffco_peak_heat_profile
+            name: Heat profile
+            grid_options:
+              columns: full
+            features:
+              - type: select-options
           - type: horizontal-stack
+            grid_options:
+              columns: full
             cards:
               - type: button
+                entity: button.puffco_peak_start
                 name: Start
                 icon: mdi:play
-                entity: button.puffco_peak_start
+                show_state: false
                 tap_action:
                   action: perform-action
                   perform_action: button.press
                   target:
                     entity_id: button.puffco_peak_start
               - type: button
-                name: Stop
-                icon: mdi:stop
-                entity: button.puffco_peak_stop
-                tap_action:
-                  action: perform-action
-                  perform_action: button.press
-                  target:
-                    entity_id: button.puffco_peak_stop
-              - type: button
-                name: Power off
-                icon: mdi:power
-                entity: button.puffco_peak_power_off
-                tap_action:
-                  action: perform-action
-                  perform_action: button.press
-                  target:
-                    entity_id: button.puffco_peak_power_off
-          - type: horizontal-stack
-            cards:
-              - type: button
-                name: "+Temp"
-                icon: mdi:thermometer-plus
                 entity: button.puffco_peak_add_temperature
+                name: "+ Temp"
+                icon: mdi:thermometer-plus
+                show_state: false
                 tap_action:
                   action: perform-action
                   perform_action: button.press
                   target:
                     entity_id: button.puffco_peak_add_temperature
               - type: button
-                name: "+Time"
-                icon: mdi:timer-plus-outline
                 entity: button.puffco_peak_add_time
+                name: "+ Time"
+                icon: mdi:timer-plus-outline
+                show_state: false
                 tap_action:
                   action: perform-action
                   perform_action: button.press
                   target:
                     entity_id: button.puffco_peak_add_time
+              - type: button
+                entity: button.puffco_peak_stop
+                name: Stop
+                icon: mdi:stop
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: button.press
+                  target:
+                    entity_id: button.puffco_peak_stop
+              - type: button
+                entity: button.puffco_peak_power_off
+                name: Power off
+                icon: mdi:power
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: button.press
+                  target:
+                    entity_id: button.puffco_peak_power_off
+          - type: entities
+            entities:
+              - entity: light.puffco_peak_lantern
+                name: Lantern
+              - entity: switch.puffco_peak_stealth_mode
+                name: Stealth mode
+  - title: History
+    path: history
+    icon: mdi:chart-bar
+    type: sections
+    max_columns: 2
+    sections:
       - type: grid
         cards:
           - type: heading
-            heading: Status
-            heading_style: title
-            icon: mdi:information-outline
+            heading: Insights
           - type: tile
-            entity: sensor.puffco_peak_operating_state
-            name: State
+            entity: sensor.puffco_peak_dabs_today
+            name: Dabs today
           - type: tile
-            entity: sensor.puffco_peak_battery
-            name: Battery
+            entity: sensor.puffco_peak_dabs_per_day
+            name: Dabs/day
           - type: tile
-            entity: sensor.puffco_peak_heater_temperature
-            name: Heater
+            entity: sensor.puffco_peak_dab_streak
+            name: Streak
           - type: tile
-            entity: sensor.puffco_peak_dabs_remaining
-            name: Dabs left
+            entity: sensor.puffco_peak_best_dab_streak
+            name: Best streak
           - type: tile
-            entity: select.puffco_peak_heat_profile
-            name: Heat profile
-            features:
-              - type: select-options
+            entity: sensor.puffco_peak_top_dab_hour
+            name: Top dab hour
           - type: tile
-            entity: switch.puffco_peak_stealth_mode
-            name: Stealth
+            entity: sensor.puffco_peak_most_used_profile
+            name: Top profile
           - type: tile
-            entity: light.puffco_peak_lantern
-            name: Lantern
+            entity: sensor.puffco_peak_average_dab_temperature
+            name: Avg temperature
+          - type: tile
+            entity: sensor.puffco_peak_average_dab_duration
+            name: Avg duration
+          - type: tile
+            entity: sensor.puffco_peak_last_dab
+            name: Last dab
+          - type: tile
+            entity: sensor.puffco_peak_total_heat_cycles
+            name: Heat cycles
+          - type: tile
+            entity: sensor.puffco_peak_total_heating_time
+            name: Heating time
+      - type: grid
+        cards:
+          - type: heading
+            heading: Usage
+          - type: statistics-graph
+            title: Dabs per day
+            entities:
+              - entity: sensor.puffco_peak_total_heat_cycles
+                name: Dabs
+            stat_types:
+              - change
+            period: day
+            days_to_show: 30
+            chart_type: bar
+            hide_legend: true
+            grid_options:
+              columns: full
+          - type: statistics-graph
+            title: Dabs per week
+            entities:
+              - entity: sensor.puffco_peak_total_heat_cycles
+                name: Dabs
+            stat_types:
+              - change
+            period: week
+            days_to_show: 90
+            chart_type: bar
+            hide_legend: true
+            grid_options:
+              columns: full
+          - type: statistics-graph
+            title: Heating time per day
+            entities:
+              - entity: sensor.puffco_peak_total_heating_time
+                name: Hours
+            stat_types:
+              - change
+            period: day
+            days_to_show: 30
+            chart_type: bar
+            hide_legend: true
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: heading
+            heading: Sessions
+          - type: history-graph
+            title: Heater temperature (24 h)
+            hours_to_show: 24
+            entities:
+              - entity: sensor.puffco_peak_heater_temperature
+                name: Heater
+            grid_options:
+              columns: full
+          - type: history-graph
+            title: Sessions (24 h)
+            hours_to_show: 24
+            entities:
+              - entity: sensor.puffco_peak_operating_state
+                name: State
+            grid_options:
+              columns: full
+          - type: history-graph
+            title: Battery (7 days)
+            hours_to_show: 168
+            entities:
+              - entity: sensor.puffco_peak_battery
+                name: Battery
+            grid_options:
+              columns: full
+  - title: Configuration
+    path: configuration
+    icon: mdi:tune
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Device
           - type: tile
             entity: number.puffco_peak_led_brightness
-            name: Brightness
+            name: LED brightness
             features:
               - type: numeric-input
                 style: slider
-          - type: entities
-            title: Details
-            entities:
-              - entity: sensor.puffco_peak_target_temperature
-              - entity: sensor.puffco_peak_charge_state
-              - entity: sensor.puffco_peak_charge_source
-              - entity: sensor.puffco_peak_total_heat_cycles
+            grid_options:
+              columns: 12
       - type: grid
         cards:
           - type: heading
             heading: Profiles
-            heading_style: title
-            icon: mdi:cup
           - type: entities
             title: Profile 1
             entities:
               - entity: text.puffco_peak_profile_1_name
+                name: Name
               - entity: number.puffco_peak_profile_1_temperature
+                name: Temperature
               - entity: number.puffco_peak_profile_1_duration
+                name: Duration
           - type: entities
             title: Profile 2
             entities:
               - entity: text.puffco_peak_profile_2_name
+                name: Name
               - entity: number.puffco_peak_profile_2_temperature
+                name: Temperature
               - entity: number.puffco_peak_profile_2_duration
+                name: Duration
           - type: entities
             title: Profile 3
             entities:
               - entity: text.puffco_peak_profile_3_name
+                name: Name
               - entity: number.puffco_peak_profile_3_temperature
+                name: Temperature
               - entity: number.puffco_peak_profile_3_duration
+                name: Duration
           - type: entities
             title: Profile 4
             entities:
               - entity: text.puffco_peak_profile_4_name
+                name: Name
               - entity: number.puffco_peak_profile_4_temperature
+                name: Temperature
               - entity: number.puffco_peak_profile_4_duration
+                name: Duration

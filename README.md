@@ -175,10 +175,13 @@ slowly the rest of the time.
 ## Example dashboard
 
 [`examples/dashboard.yaml`](examples/dashboard.yaml) is a ready-made Lovelace
-dashboard that uses only built-in cards: a thermostat, start/stop and boost
-buttons, the profile selector, stealth, the lantern, status sensors, and
-per-profile editing. Replace the `puffco_peak` entity prefix with your device's
-slug, then paste it into a dashboard's raw configuration editor.
+dashboard that uses only built-in cards, in three views. **Peak** has a heater
+gauge, the battery and status sensors, the profile selector, start, stop, and
+boost buttons, the lantern, and stealth. **History** has the insights sensors,
+daily and weekly usage charts, and the last day of heater temperature and
+sessions. **Configuration** has LED brightness and per-profile editing. Replace
+the `puffco_peak` entity prefix with your device's slug, then paste it into a
+dashboard's raw configuration editor.
 
 ## Credits
 
